@@ -1,0 +1,70 @@
+{
+  "expo": {
+    "name": "Tina Phone",
+    "slug": "tina-phone",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0f172a",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.amit.tinaphone",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Tina needs the microphone to hear you during a call."
+      }
+    },
+    "android": {
+      "package": "com.amit.tinaphone",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#0A0F1E",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      [
+        "react-native-audio-api",
+        {
+          "iosBackgroundMode": false,
+          "androidForegroundService": false,
+          "androidPermissions": [
+            "android.permission.RECORD_AUDIO",
+            "android.permission.MODIFY_AUDIO_SETTINGS"
+          ],
+          "disableFFmpeg": true
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      "llama.rn",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Tina needs the microphone to hear you during a call.",
+          "speechRecognitionPermission": "Tina needs speech recognition to understand you.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.as",
+            "com.google.android.tts"
+          ]
+        }
+      ],
+      "expo-router",
+      "./plugins/withTinaAndroidBuild"
+    ],
+    "scheme": "tinaphone"
+  }
+}

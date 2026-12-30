@@ -1,0 +1,23 @@
+// Tina's Hindi hearing: AI4Bharat's IndicConformer run by sherpa-onnx (k2-fsa's official Android build,
+// v1.13.8: its Kotlin classes in libs/, its arm64 native libraries in src/main/jniLibs/). Fetched by
+// scripts/fetch-sherpa.sh.
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.amit.tinaphone'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.tinahearing"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+    consumerProguardFiles 'proguard-rules.pro'     // applied to the app's release build (see the file)
+  }
+}
+
+dependencies {
+  implementation files('libs/sherpa-onnx-1.13.8.jar')
+}

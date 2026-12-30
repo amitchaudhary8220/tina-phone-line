@@ -1,0 +1,12 @@
+<!-- A call keeps going when Tina's app isn't on screen (a WhatsApp message, the home button, the screen off):
+     Android cuts the microphone of an app in the background unless a foreground service of type "microphone"
+     runs (CallService.kt: the "Tina is on a call" notification). Merged into the app's manifest. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <application>
+    <service android:name="expo.modules.tinahearing.CallService" android:exported="false"
+             android:foregroundServiceType="microphone" />
+  </application>
+</manifest>

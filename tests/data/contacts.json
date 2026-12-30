@@ -1,0 +1,26 @@
+{
+  "groups": {
+    "family": {
+      "rule": "Be warm and personal. Say Amit will call back as soon as he's free. If it sounds even a little urgent, alert him.",
+      "notify": "always",
+      "can_take_over": true
+    },
+    "vip": {
+      "rule": "Be extra polite. Take a detailed message. If they say it can't wait, offer to get Amit on the line.",
+      "notify": "always",
+      "can_take_over": true
+    },
+    "friends": {
+      "rule": "Be friendly and casual. Take a message.",
+      "notify": "always"
+    },
+    "blocked": {
+      "action": "reject"
+    }
+  },
+  "contacts": [
+    {"name": "Mom", "number": "+91 98123 45678", "group": "family"},
+    {"name": "Rajesh (boss)", "number": "+91 99000 11122", "group": "vip"},
+    {"name": "Old spam caller", "number": "+91 90000 66666", "group": "blocked"}
+  ]
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "c54094e1-28f",
+    "at": "2026-10-29T07:48:37",
+    "caller_name": "Kiran",
+    "caller_id": "+919876508888",
+    "contact": null,
+    "message": "Kiran from the bank wants to discuss a meeting.",
+    "callback_number": "9876508888",
+    "urgency": "normal",
+    "summary": "Kiran from the bank called to know when Amit will be free and asked for a callback at 9876508888 after his meeting ends at 5:30 PM.",
+    "category": "bank",
+    "recording": "calls/20261029-074735-c54094e1-28f/recording.wav",
+    "seconds": 74,
+    "ended": "caller hung up"
+  }
+]

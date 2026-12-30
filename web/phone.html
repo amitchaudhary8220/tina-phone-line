@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call Tina</title>
+<style>
+  :root {
+    --bg: #eef0f4; --panel: #ffffff; --ink: #14161b; --muted: #6b7280; --line: #e3e6ec; --soft: #f6f7f9;
+    --phone: #111318; --phone-ink: #f4f5f7; --phone-muted: #9aa1ad; --phone-soft: #1c1f26;
+    --green: #22c55e; --red: #ef4444; --accent: #3b82f6; --amber: #f59e0b;
+    --me: #2b6cff; --tina: #2a2e37;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c0e12; --panel: #161920; --ink: #e8eaee; --muted: #9aa1ad; --line: #262a33; --soft: #1b1f27;
+      --phone: #05060a; --phone-soft: #161922;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0c0e12; --panel: #161920; --ink: #e8eaee; --muted: #9aa1ad; --line: #262a33; --soft: #1b1f27;
+    --phone: #05060a; --phone-soft: #161922;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 16px; display: grid; gap: 28px;
+         grid-template-columns: 360px 1fr; align-items: start; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; justify-items: center; } .side { width: 100%; } }
+
+  /* ---------- the phone ---------- */
+  .phone { width: 360px; max-width: 100%; height: 640px; background: var(--phone); color: var(--phone-ink);
+           border-radius: 44px; padding: 22px 20px; display: flex; flex-direction: column;
+           box-shadow: 0 30px 60px -20px rgba(0,0,0,.45), inset 0 0 0 2px #2a2d35; position: relative; }
+  .notch { width: 110px; height: 22px; background: #000; border-radius: 0 0 14px 14px; position: absolute;
+           top: 0; left: 50%; transform: translateX(-50%); }
+  .who { text-align: center; margin-top: 26px; }
+  .avatar { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 10px; display: grid; place-items: center;
+            font-size: 34px; font-weight: 600; background: linear-gradient(135deg, #6d5dfc, #3b82f6);
+            position: relative; }
+  .avatar.talking::after { content: ""; position: absolute; inset: -8px; border-radius: 50%;
+                           border: 3px solid var(--green); animation: ring 1s ease-out infinite; }
+  @keyframes ring { from { opacity: .9; transform: scale(.95); } to { opacity: 0; transform: scale(1.15); } }
+  .name { font-size: 22px; font-weight: 600; }
+  .sub { color: var(--phone-muted); font-size: 13px; }
+  .status { margin-top: 6px; font-size: 14px; min-height: 20px; color: var(--phone-muted); }
+  .status b { color: var(--phone-ink); font-weight: 600; }
+  .timer { font-variant-numeric: tabular-nums; }
+
+  .bars { display: flex; justify-content: center; gap: 22px; margin: 14px 0 6px; }
+  .bar { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--phone-muted); }
+  .meter { width: 70px; height: 6px; border-radius: 3px; background: var(--phone-soft); overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--green); transition: width .08s; }
+  .meter.tina i { background: #8b7dff; }
+
+  .screen { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+  .speaking-now { text-align: center; color: var(--phone-muted); font-size: 13px; min-height: 18px; margin-bottom: 14px; }
+
+  /* the conversation (right side) */
+  .convo { height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px;
+           scroll-behavior: smooth; }
+  .convo .placeholder { color: var(--muted); font-size: 14px; margin: auto; text-align: center; max-width: 320px; }
+  .turn { display: flex; flex-direction: column; max-width: 80%; }
+  .turn.caller { align-self: flex-end; align-items: flex-end; }
+  .turn.tina { align-self: flex-start; }
+  .turn .who-t { font-size: 11px; color: var(--muted); margin: 0 6px 3px; }
+  .turn .text { padding: 9px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.4; }
+  .turn.caller .text { background: var(--me); color: #fff; border-bottom-right-radius: 5px; }
+  .turn.tina .text { background: var(--soft); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+  .turn.live .text { opacity: .65; font-style: italic; }
+  .turn.cut .text::after { content: " (interrupted)"; color: var(--muted); font-size: 12px; }
+  .event { align-self: center; font-size: 12.5px; color: var(--amber); background: transparent; text-align: center; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin: -4px 0 12px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+
+  .setup label { display: block; font-size: 12px; color: var(--phone-muted); margin: 0 0 6px; }
+  .setup select, .setup input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid #2a2e37;
+                                background: var(--phone-soft); color: var(--phone-ink); font: inherit; }
+  .setup input { margin-top: 8px; }
+  .controls { display: flex; justify-content: center; gap: 28px; margin-top: 12px; }
+  .ctl { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--phone-muted); }
+  .ctl button { width: 64px; height: 64px; border-radius: 50%; border: 0; cursor: pointer; font-size: 24px;
+                color: #fff; background: #2a2e37; display: grid; place-items: center; }
+  .ctl button.go { background: var(--green); }
+  .ctl button.end { background: var(--red); }
+  .ctl button.on { background: #f4f5f7; color: #111; }
+  .ctl button:disabled { opacity: .4; cursor: default; }
+  .hidden { display: none !important; }
+
+  /* ---------- the side panel ---------- */
+  .side h1 { font-size: 22px; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--soft); border-radius: 12px; padding: 10px 12px; }
+  .stat b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line);
+              font-size: 14px; }
+  .steps li:first-child { border-top: 0; }
+  .steps .t { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .steps small { display: block; color: var(--muted); font-size: 12px; }
+  .empty { color: var(--muted); font-size: 14px; }
+  .toggle { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; font: inherit; font-size: 14px; }
+  #raw { margin-top: 12px; max-height: 340px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+  #raw pre { margin: 0; padding: 8px 10px; background: var(--soft); border-radius: 10px; font-size: 12px;
+             white-space: pre-wrap; word-break: break-all; }
+  #raw .dir { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  a { color: var(--accent); }
+  .tips { font-size: 14px; color: var(--muted); margin: 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <!-- ===================== the phone ===================== -->
+  <section class="phone" aria-label="Phone">
+    <div class="notch"></div>
+    <div class="who">
+      <div class="avatar" id="avatar">T</div>
+      <div class="name">Tina</div>
+      <div class="sub">Amit's AI assistant</div>
+      <div class="status" id="status">Ready to call</div>
+    </div>
+
+    <div class="bars hidden" id="bars">
+      <div class="bar">You <span class="meter"><i id="meMeter"></i></span></div>
+      <div class="bar">Tina <span class="meter tina"><i id="tinaMeter"></i></span></div>
+    </div>
+
+    <div class="screen">
+      <div class="speaking-now" id="speakingNow"></div>
+      <div class="setup" id="setup" style="margin: 0 4px">
+        <label for="from">Call as (your caller ID)</label>
+        <select id="from">
+          <option value="+919876501234">New caller · +91 98765 01234</option>
+          <option value="+919812345678">Mom (family) · +91 98123 45678</option>
+          <option value="+919900011122">Rajesh, boss (VIP) · +91 99000 11122</option>
+          <option value="+911404555555">Telemarketer · +91 14045 55555</option>
+          <option value="+919000066666">Blocked number · +91 90000 66666</option>
+          <option value="custom">Another number…</option>
+        </select>
+        <input id="custom" class="hidden" placeholder="+91 …" inputmode="tel">
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="ctl hidden" id="muteCtl"><button id="mute" title="Mute">🎙️</button><span>mute</span></div>
+      <div class="ctl"><button class="go" id="call" title="Call">📞</button><span id="callLabel">call</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== the explanation ===================== -->
+  <section class="side">
+    <h1>Call Tina</h1>
+    <p class="lead">This page plays the phone network and Plivo, so you can test Tina before you have a real number.
+      Watch the same call on <a id="dash" href="/dashboard" target="_blank">Amit's dashboard</a>: take over, or tell Tina what to say.</p>
+
+    <div class="card">
+      <h2>Conversation</h2>
+      <div class="legend"><span><i class="dot" style="background:var(--me)"></i>You, as Tina heard you</span>
+        <span><i class="dot" style="background:#8b7dff"></i>Tina</span></div>
+      <div class="convo" id="convo"><div class="placeholder">Press 📞 and talk. What you say (as Tina's speech
+        recognition hears it) and what Tina says appear here, live.</div></div>
+    </div>
+
+    <div class="card">
+      <h2>How this call travels</h2>
+      <div class="stats">
+        <div class="stat"><b id="sMe">0.0 s</b><span>your voice sent</span></div>
+        <div class="stat"><b id="sTina">0.0 s</b><span>Tina's voice received</span></div>
+        <div class="stat"><b id="sKb">0 kB</b><span>over the line</span></div>
+      </div>
+      <ul class="steps" id="steps"><li class="empty" style="display:block">Each step of the call appears here.</li></ul>
+      <p style="margin:12px 0 0"><button class="toggle" id="rawToggle">Show the raw messages (Plivo's protocol)</button></p>
+      <div id="raw" class="hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2>Tips</h2>
+      <ul class="tips">
+        <li>Use earphones with a mic: it sounds like a real phone, and Tina won't hear herself.</li>
+        <li>Try interrupting her, saying a number, asking when Amit is free, or calling as the telemarketer.</li>
+        <li>Without a Sarvam key Tina understands Hindi but answers in English.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script src="/web/audio.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+$("dash").href = "/dashboard" + location.search;          // keeps ?token=... when opened through ngrok
+
+let ws = null, live = null, audio = null, seq = 0, streamId = "", callId = "", started = 0, tick = null;
+let sentSec = 0, recvSec = 0, bytes = 0, muted = false, tinaUntil = 0, lastTinaLevel = 0;
+let interim = null;
+
+$("from").onchange = () => $("custom").classList.toggle("hidden", $("from").value !== "custom");
+
+// ---------- the side panel ----------
+function step(icon, text, detail = "") {
+  const steps = $("steps");
+  if (steps.querySelector(".empty")) steps.innerHTML = "";
+  const li = document.createElement("li");
+  const t = started ? ((Date.now() - started) / 1000).toFixed(1) + " s" : "";
+  li.innerHTML = `<span>${icon}</span><span>${esc(text)}${detail ? `<small>${esc(detail)}</small>` : ""}</span><span class="t">${t}</span>`;
+  steps.appendChild(li);
+}
+function raw(dir, title, body) {
+  const box = document.createElement("div");
+  const text = typeof body === "string" ? body : JSON.stringify(body, null, 2);
+  box.innerHTML = `<div class="dir">${dir === "out" ? "phone → server" : "server → phone"} · ${esc(title)}</div><pre></pre>`;
+  box.querySelector("pre").textContent = text;
+  $("raw").prepend(box);
+  while ($("raw").children.length > 40) $("raw").lastChild.remove();
+}
+$("rawToggle").onclick = () => {
+  const show = $("raw").classList.toggle("hidden") === false;
+  $("rawToggle").textContent = show ? "Hide the raw messages" : "Show the raw messages (Plivo's protocol)";
+};
+function stats() {
+  $("sMe").textContent = `${sentSec.toFixed(1)} s`;
+  $("sTina").textContent = `${recvSec.toFixed(1)} s`;
+  $("sKb").textContent = `${Math.round(bytes / 1024)} kB`;
+}
+
+// ---------- the phone ----------
+function setStatus(html) { $("status").innerHTML = html; }
+function bubble(who, text, cls = "") {
+  const c = $("convo");
+  c.querySelector(".placeholder")?.remove();
+  const div = document.createElement("div");
+  if (who === "note") {
+    div.className = "event";
+    div.textContent = text;
+  } else {
+    const t = started ? ((Date.now() - started) / 1000).toFixed(0) + " s" : "";
+    div.className = `turn ${who} ${cls}`;
+    div.innerHTML = `<span class="who-t">${who === "caller" ? "You" : "Tina"} · ${t}</span><span class="text"></span>`;
+    div.querySelector(".text").textContent = text;
+  }
+  c.appendChild(div);
+  c.scrollTop = c.scrollHeight;
+  return div;
+}
+function setLive(text) {                 // the caller's words while they're still talking (interim STT)
+  if (!interim) interim = bubble("caller", text, "live");
+  else interim.querySelector(".text").textContent = text;
+  $("convo").scrollTop = $("convo").scrollHeight;
+}
+function inCall(on) {
+  $("setup").classList.toggle("hidden", on);
+  $("bars").classList.toggle("hidden", !on);
+  $("muteCtl").classList.toggle("hidden", !on);
+  $("call").className = on ? "end" : "go";
+  $("call").textContent = on ? "✕" : "📞";
+  $("callLabel").textContent = on ? "end" : "call";
+}
+
+// Live captions: the dashboard's event feed (/live), only for THIS call. Not part of a real phone:
+// on a real line Tina's words only arrive as sound. Here they help you see what she heard.
+function listen(sessionId) {
+  try {
+    live = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/live${location.search}`);
+  } catch (_) { return; }
+  live.onmessage = (e) => {
+    if (typeof e.data !== "string") return;
+    const ev = JSON.parse(e.data);
+    if (ev.call !== sessionId) return;
+    if (ev.type === "interim") {
+      if (ev.final) { if (interim) { interim.remove(); interim = null; } return; }
+      setLive(ev.text);
+    } else if (ev.type === "transcript") {
+      if (ev.who === "caller" && interim) { interim.remove(); interim = null; }
+      if (ev.who === "caller" || ev.who === "tina") bubble(ev.who, ev.text, ev.interrupted ? "cut" : "");
+      else bubble("note", ev.text);
+    } else if (ev.type === "message_saved") {
+      bubble("note", `📝 Message saved for Amit`);
+      step("📝", "Tina saved a message", ev.entry?.message || "");
+    } else if (ev.type === "alert") {
+      bubble("note", "🚨 Amit is being alerted");
+      step("🚨", "Amit alerted", ev.reason);
+    } else if (ev.type === "takeover") {
+      bubble("note", ev.state === "on" ? "🎧 Amit joined the call" : "Tina is back");
+      step("🎧", ev.state === "on" ? "Amit took over the call" : "Amit handed the call back to Tina");
+    } else if (ev.type === "latency") {
+      step("⏱", `Tina answered after ${ev.seconds.toFixed(1)} s`, "from the end of your sentence to her first sound");
+    }
+  };
+}
+
+function send(message, log = true) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(message));
+    if (log) raw("out", message.event, message);
+  }
+}
+
+function hangUp(reason) {
+  if (tick) clearInterval(tick);
+  tick = null;
+  if (ws) { const w = ws; ws = null; if (w.readyState <= 1) w.close(); }
+  if (live) { live.close(); live = null; }
+  if (audio) { audio.stop(); audio = null; }
+  $("meMeter").style.width = $("tinaMeter").style.width = "0";
+  $("speakingNow").textContent = "";
+  $("avatar").classList.remove("talking");
+  if (reason) { setStatus(esc(reason)); step("📴", reason); }
+  inCall(false);
+}
+
+async function call() {
+  const from = ($("from").value === "custom" ? $("custom").value : $("from").value).replace(/[\s-]/g, "");
+  callId = crypto.randomUUID();
+  streamId = crypto.randomUUID();
+  seq = 0; sentSec = recvSec = bytes = 0; muted = false; started = 0; interim = null;
+  $("mute").classList.remove("on"); $("mute").textContent = "🎙️";
+  $("steps").innerHTML = ""; $("raw").innerHTML = ""; stats();
+  $("convo").innerHTML = "";
+  inCall(true);
+  setStatus("Calling…");
+
+  // 1. The webhook: "a call came in" (Plivo sends these form fields to /answer)
+  const form = new URLSearchParams({ CallUUID: callId, From: from, To: "+918000000000", Direction: "inbound",
+                                     CallStatus: "ringing" });
+  raw("out", "POST /answer (webhook)", form.toString().replaceAll("&", "\n"));
+  started = Date.now();
+  step("☎️", `Calling from ${from}`, "Plivo asks our server what to do with the call (the webhook)");
+  let reply;
+  try {
+    reply = await (await fetch("/answer", { method: "POST", body: form,
+      headers: { "Content-Type": "application/x-www-form-urlencoded" } })).text();
+  } catch (e) { hangUp("The server isn't running: start it with make serve"); return; }
+  raw("in", "XML answer", reply);
+  const stream = new DOMParser().parseFromString(reply, "application/xml").querySelector("Stream");
+  if (!stream) {
+    step("⛔", "Rejected before ringing", "This number is blocked or marked as spam: Tina never answers it");
+    hangUp("Call rejected: number blocked");
+    return;
+  }
+  step("✅", "Server answered: stream the audio", "The XML points Plivo to our WebSocket");
+
+  // 2. The stream: the call's audio, both ways
+  try {
+    audio = await startAudio({ rate: 8000, chunk: 160, onChunk: (samples, level) => {
+      $("meMeter").style.width = `${muted ? 0 : Math.min(100, level * 400)}%`;
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      const out = muted ? new Float32Array(samples.length) : samples;
+      seq++; sentSec += 0.02; bytes += 160;
+      send({ event: "media", sequenceNumber: seq, streamId,
+             media: { track: "inbound", timestamp: String(Date.now()), chunk: seq,
+                      payload: toBase64(muLawEncode(out)) } }, seq <= 3);
+      if (seq % 25 === 0) stats();
+      const talking = Date.now() < tinaUntil;
+      $("avatar").classList.toggle("talking", talking);
+      $("speakingNow").textContent = talking ? "Tina is speaking…" : (level > 0.02 && !muted ? "You are speaking…" : "");
+      $("tinaMeter").style.width = talking ? `${Math.min(100, lastTinaLevel * 400)}%` : "0";
+    } });
+  } catch (e) { hangUp(`Microphone blocked: ${e.message}`); return; }
+
+  ws = new WebSocket(stream.textContent.trim());
+  ws.onopen = () => {
+    seq++;
+    send({ event: "start", sequenceNumber: seq, start: { callId, streamId, accountId: "MA_BROWSER_PHONE",
+           tracks: ["inbound"], mediaFormat: { encoding: "audio/x-mulaw", sampleRate: 8000 } } });
+    step("🔗", "Connected", "From now on: 50 audio packets a second each way (8 kHz μ-law)");
+    listen(callId.slice(0, 12));
+    tick = setInterval(() => {
+      const s = Math.floor((Date.now() - started) / 1000);
+      const time = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      const who = Date.now() < tinaUntil ? "<b>Tina is speaking</b>" : "Listening to you";
+      setStatus(`<span class="timer">${time}</span> · ${who}`);
+    }, 250);
+  };
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.event === "playAudio") {
+      const samples = muLawDecode(fromBase64(m.media.payload));
+      audio && audio.play(samples);
+      recvSec += samples.length / 8000; bytes += samples.length;
+      lastTinaLevel = Math.sqrt(samples.reduce((a, x) => a + x * x, 0) / samples.length);
+      tinaUntil = Math.max(tinaUntil, Date.now()) + (samples.length / 8000) * 1000;
+      if (recvSec < 0.3) raw("in", "playAudio", { ...m, media: { ...m.media, payload: m.media.payload.slice(0, 40) + "…" } });
+    } else if (m.event === "clearAudio") {
+      audio && audio.clear();
+      tinaUntil = 0;
+      step("✋", "You interrupted Tina", "The server said clearAudio: drop what she hadn't said yet");
+      raw("in", "clearAudio", m);
+      send({ event: "clearedAudio", sequenceNumber: ++seq, streamId });
+    } else if (m.event === "checkpoint") {
+      raw("in", "checkpoint", m);
+      audio && audio.mark(m.name, () => send({ event: "playedStream", sequenceNumber: ++seq, streamId, name: m.name }));
+    }
+  };
+  ws.onclose = () => { stats(); if (ws) { raw("in", "stream closed", "Tina hung up"); hangUp("Tina ended the call"); } };
+}
+
+$("mute").onclick = () => {
+  muted = !muted;
+  $("mute").classList.toggle("on", muted);
+  $("mute").textContent = muted ? "🔇" : "🎙️";
+};
+if (new URLSearchParams(location.search).get("autocall")) setTimeout(call, 300);
+
+$("call").onclick = () => {
+  if (audio || ws) { raw("out", "close", "You hung up"); hangUp("You ended the call"); }
+  else call();
+};
+</script>
+</body>
+</html>

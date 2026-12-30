@@ -1,0 +1,28 @@
+[project]
+name = "phone-line"
+version = "0.1.0"
+description = "Learning project 4: Tina answers real phone calls - Pipecat, Plivo/Exotel, Sarvam, spam screening, VIP rules, live owner screen"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # Pipecat: the voice-agent framework. Extras = the services we use:
+    #   sarvam              Indian STT + TTS (Hindi, Hinglish, 8 kHz phone audio)
+    #   inception/anthropic/google/openai   cloud LLMs (pick one in .env)
+    #   silero + local-smart-turn          "is someone talking" + "have they finished"
+    #   rnnoise                            background noise removed before anything listens
+    #   mlx-whisper/kokoro/ollama          local stand-ins when there are no API keys (testing)
+    "pipecat-ai[silero,rnnoise,local-smart-turn,whisper,mlx-whisper,kokoro,sarvam,inception,anthropic,google,openai,ollama,websocket,runner]==1.13.0",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "python-dotenv>=1.0",
+    "httpx>=0.28",
+    "rich>=13",
+    "mlx-audio[stt]>=0.5.9",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "tina"

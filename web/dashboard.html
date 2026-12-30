@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tina Call Screen</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --ink: #16181d; --muted: #6b7280; --line: #e5e7eb; --soft: #f8fafc;
+    --accent: #2563eb; --accent-ink: #ffffff; --green: #16a34a; --red: #dc2626; --amber: #d97706;
+    --caller: #eef2f7; --tina: #e8f0ff; --amit: #fff4e0; --chip: #eef2ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1115; --card: #181b21; --ink: #e8eaee; --muted: #9aa1ad; --line: #2a2f38; --soft: #12151a;
+      --accent: #60a5fa; --accent-ink: #0b1220; --green: #22c55e; --red: #ef4444; --amber: #f59e0b;
+      --caller: #222833; --tina: #1b2a44; --amit: #3a2c12; --chip: #1e2533;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115; --card: #181b21; --ink: #e8eaee; --muted: #9aa1ad; --line: #2a2f38; --soft: #12151a;
+    --accent: #60a5fa; --accent-ink: #0b1220; --green: #22c55e; --red: #ef4444; --amber: #f59e0b;
+    --caller: #222833; --tina: #1b2a44; --amit: #3a2c12; --chip: #1e2533;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, sans-serif; }
+  header.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+               padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--card); }
+  header.top h1 { font-size: 17px; margin: 0; }
+  .services { color: var(--muted); font-size: 12px; }
+  .status { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  select, input, button { font: inherit; color: var(--ink); }
+  select, input { padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); }
+  button { padding: 7px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  button.danger { color: var(--red); }
+  button.green { background: var(--green); color: #fff; border-color: transparent; }
+  main { max-width: 1200px; margin: 0 auto; padding: 18px 16px; display: grid; gap: 18px; grid-template-columns: 1.4fr 1fr; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .empty { color: var(--muted); text-align: center; padding: 28px 10px; }
+  .call-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .who { font-weight: 650; font-size: 16px; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--chip); margin-left: 6px; }
+  .tag.urgent, .tag.spam { background: var(--red); color: #fff; } .tag.family { background: var(--green); color: #fff; }
+  .tag.vip { background: var(--amber); color: #fff; }
+  .live { color: var(--red); font-size: 12px; font-weight: 600; }
+  .live::before { content: "●"; margin-right: 4px; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .speaking { font-size: 12px; color: var(--muted); min-height: 18px; }
+  .chat { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; max-height: 46vh; overflow: auto; }
+  .b { max-width: 82%; padding: 7px 11px; border-radius: 12px; }
+  .b.caller { background: var(--caller); align-self: flex-start; }
+  .b.tina { background: var(--tina); align-self: flex-end; }
+  .b.amit, .b.note { background: var(--amit); align-self: center; font-size: 13px; }
+  .b.interim { opacity: .55; font-style: italic; }
+  .b small { display: block; font-size: 11px; color: var(--muted); }
+  .banner { border-radius: 12px; padding: 10px 12px; margin: 8px 0; display: flex; gap: 10px; align-items: center;
+            justify-content: space-between; flex-wrap: wrap; background: var(--amit); }
+  .banner.alert { background: var(--red); color: #fff; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .instruct { display: flex; gap: 6px; margin-top: 8px; }
+  .instruct input { flex: 1; min-width: 0; }
+  .saved { font-size: 13px; background: var(--soft); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
+  .item { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .item:last-child { border-bottom: 0; }
+  .item .row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .meta { color: var(--muted); font-size: 12px; }
+  audio { width: 100%; height: 32px; margin-top: 6px; }
+  a { color: var(--accent); }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tabs button.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>📞 Tina · call screen</h1>
+    <div class="services" id="services">connecting…</div>
+  </div>
+  <div class="status">
+    <span class="meta">I'm</span>
+    <select id="status"></select>
+    <input id="until" placeholder="until (e.g. 17:30)" size="12">
+    <input id="note" placeholder="private note for Tina (callers don't hear it)" size="24">
+    <button id="saveStatus">Save</button>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>Live calls</h2>
+    <div id="calls"></div>
+  </section>
+  <section>
+    <div class="tabs">
+      <button data-tab="inbox" class="on">Messages</button>
+      <button data-tab="spam">Spam &amp; blocked</button>
+      <button data-tab="contacts">Contacts &amp; rules</button>
+    </div>
+    <div class="card" id="panel"></div>
+  </section>
+</main>
+<script src="/web/audio.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let S = { calls: {}, inbox: [], spam: [], blocked: [], contacts: { groups: {}, contacts: [] }, owner: "Amit" };
+let tab = "inbox", ws, mic = null;
+const QUICK = [
+  ["Ask what it's about", "Ask the caller what exactly the call is about."],
+  ["I'll call back in 10 min", "Tell the caller I'll call them back in about 10 minutes, then wrap up the call."],
+  ["Ask them to WhatsApp me", "Ask the caller to send me the details on WhatsApp, then wrap up the call."],
+];
+
+function connect() {
+  ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/live${location.search}`);
+  ws.binaryType = "arraybuffer";
+  ws.onmessage = (e) => (typeof e.data === "string" ? onEvent(JSON.parse(e.data)) : mic && mic.play(fromPCM16(e.data)));
+  ws.onclose = () => { $("services").textContent = "disconnected, retrying…"; setTimeout(connect, 1500); };
+}
+
+function beep() {
+  try {
+    const c = new AudioContext(), o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(c.destination);
+    o.start(); o.stop(c.currentTime + 0.25);
+  } catch (_) {}
+}
+
+function onEvent(ev) {
+  const call = ev.call && typeof ev.call === "string" ? S.calls[ev.call] : null;
+  switch (ev.type) {
+    case "snapshot":
+      S = { ...S, ...ev, calls: Object.fromEntries(ev.calls.map((c) => [c.id, c])) };
+      $("services").textContent = `STT ${ev.services.stt} · LLM ${ev.services.llm} · TTS ${ev.services.tts}`;
+      $("status").innerHTML = Object.entries(ev.statuses).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+      $("status").value = ev.status.status; $("until").value = ev.status.until || ""; $("note").value = ev.status.note || "";
+      break;
+    case "call_started": S.calls[ev.call.id] = { ...ev.call, interim: "" }; beep(); break;
+    case "transcript":
+      if (!call) return;
+      call.transcript.push(ev);
+      if (ev.who === "caller") call.interim = "";
+      break;
+    case "interim": if (call) call.interim = ev.final ? "" : ev.text; break;
+    case "speaking": if (call) call.tinaSpeaking = ev.tina; break;
+    case "latency": if (call) call.lastWait = ev.seconds; break;
+    case "message_saved": if (call) call.message = ev.entry; break;
+    case "alert": if (call) { call.alerted = true; call.alertReason = ev.reason; beep(); } break;
+    case "takeover_request": if (call) { call.request = ev.reason || "they asked for you"; beep(); } break;
+    case "takeover":
+      if (!call) return;
+      call.takeover = ev.state; call.request = null;
+      ev.state === "on" ? startMic() : stopMic();
+      break;
+    case "ending": if (call) call.ending = ev.reason; break;
+    case "call_ended":
+      if (S.calls[ev.call]?.takeover === "on") stopMic();
+      delete S.calls[ev.call];
+      if (ev.entry) S.inbox = [ev.entry, ...S.inbox.filter((e) => e.id !== ev.entry.id)];
+      if (ev.spam) S.spam = [{ number: "", category: ev.note?.category || "sales", summary: ev.note?.summary || "Spam call", at: new Date().toISOString() }, ...S.spam];
+      break;
+    case "blocked": S.spam = [{ number: ev.number, category: "blocked", summary: `Rejected: ${ev.reason}`, at: new Date().toISOString() }, ...S.spam]; break;
+    case "status": $("status").value = ev.status.status; break;
+  }
+  render();
+}
+
+function send(cmd) { ws && ws.readyState === 1 && ws.send(JSON.stringify(cmd)); }
+
+async function startMic() {
+  if (mic) return;
+  try {
+    mic = await startAudio({ rate: 16000, chunk: 320, onChunk: (s) => ws.readyState === 1 && ws.send(toPCM16(s)) });
+  } catch (e) { alert(`Microphone needed to take over: ${e.message}`); }
+}
+function stopMic() { if (mic) { mic.stop(); mic = null; } }
+
+function bubble(t) {
+  const label = { caller: "Caller", tina: "Tina", amit: `You → Tina`, note: "" }[t.who] ?? "";
+  return `<div class="b ${t.who}">${label ? `<small>${label}${t.interrupted ? " · interrupted" : ""}</small>` : ""}${esc(t.text)}</div>`;
+}
+
+function renderCalls() {
+  // Live events re-draw the cards many times a second: keep what Amit is typing, and the focus.
+  const drafts = {}, focused = document.activeElement?.closest?.("[data-call]")?.dataset.call;
+  document.querySelectorAll("[data-call]").forEach((el) => {
+    const input = el.querySelector("[data-input]");
+    if (input) drafts[el.dataset.call] = input.value;
+  });
+  drawCalls();
+  document.querySelectorAll("[data-call]").forEach((el) => {
+    const input = el.querySelector("[data-input]");
+    if (input && drafts[el.dataset.call]) input.value = drafts[el.dataset.call];
+    if (input && focused === el.dataset.call && document.activeElement !== input) input.focus();
+  });
+}
+
+function drawCalls() {
+  const calls = Object.values(S.calls);
+  if (!calls.length) {
+    $("calls").innerHTML = `<div class="card empty">No calls right now.<br>Call Tina from the <a href="/" target="_blank">phone simulator</a>.</div>`;
+    return;
+  }
+  $("calls").innerHTML = calls.map((c) => {
+    const secs = Math.floor(Date.now() / 1000 - c.started);
+    const group = c.group ? `<span class="tag ${esc(c.group)}">${esc(c.group)}</span>` : `<span class="tag">unknown</span>`;
+    const on = c.takeover === "on";
+    return `<div class="card" data-call="${c.id}">
+      <div class="call-head">
+        <div><span class="who">${esc(c.contact || c.number)}</span>${group}
+          <div class="meta">${esc(c.number)} · ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</div></div>
+        <span class="live">${on ? "YOU ARE ON THE CALL" : c.ending ? "ending…" : "LIVE"}</span>
+      </div>
+      ${c.alerted ? `<div class="banner alert">🚨 Emergency: ${esc(c.alertReason || "Tina alerted you")}
+        ${on ? "" : `<button class="green" data-cmd="take_over">Join now</button>`}</div>` : ""}
+      ${c.request && !on ? `<div class="banner">📞 The caller asks for you: ${esc(c.request)}
+        <span><button class="green" data-cmd="take_over">Join now</button> <button data-cmd="decline">Not now</button></span></div>` : ""}
+      <div class="chat">${c.transcript.map(bubble).join("")}${c.interim ? `<div class="b caller interim">${esc(c.interim)}…</div>` : ""}</div>
+      <div class="speaking">${on ? "🎙️ Your microphone is live. The caller hears you." : c.tinaSpeaking ? "Tina is speaking…" : ""}
+        ${c.lastWait ? `<span class="meta"> · last answer after ${c.lastWait.toFixed(1)} s</span>` : ""}</div>
+      ${c.message ? `<div class="saved">📝 Saved: <b>${esc(c.message.caller_name)}</b>: ${esc(c.message.message)}
+        ${c.message.callback_number ? ` · ☎ ${esc(c.message.callback_number)}` : ""}</div>` : ""}
+      <div class="actions">
+        ${on ? `<button class="primary" data-cmd="hand_back">↩ Back to Tina</button>`
+             : `<button class="primary" data-cmd="take_over">🎧 Take over</button>`}
+        ${on ? "" : QUICK.map(([label, text]) => `<button data-instruct="${esc(text)}">${esc(label)}</button>`).join("")}
+        <button class="danger" data-cmd="spam">🚫 Spam &amp; block</button>
+        <button data-cmd="end">End call</button>
+      </div>
+      ${on ? "" : `<div class="instruct"><input placeholder="Tell Tina what to say or do…" data-input>
+        <button data-send>Send</button></div>`}
+    </div>`;
+  }).join("");
+  document.querySelectorAll(".chat").forEach((el) => (el.scrollTop = el.scrollHeight));
+}
+
+function renderPanel() {
+  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  const p = $("panel");
+  if (tab === "inbox") {
+    p.innerHTML = S.inbox.length ? S.inbox.map((e) => `<div class="item">
+      <div class="row"><b>${esc(e.caller_name || "Unknown")}${e.contact ? `<span class="tag">${esc(e.contact)}</span>` : ""}</b>
+        <span class="meta">${esc((e.at || "").replace("T", " ").slice(0, 16))}</span></div>
+      <div>${esc(e.summary || e.message)}</div>
+      <div class="meta">${e.callback_number ? `☎ <a href="tel:${esc(e.callback_number)}">${esc(e.callback_number)}</a>${e.callback_from ? " (caller ID)" : ""}` : "no callback number"}
+        ${e.urgency === "urgent" ? `<span class="tag urgent">urgent</span>` : ""}${e.category ? `<span class="tag">${esc(e.category)}</span>` : ""}</div>
+      ${e.recording ? `<audio controls preload="none" src="/data/${esc(e.recording)}${location.search}"></audio>` : ""}
+    </div>`).join("") : `<div class="empty">No messages yet.</div>`;
+  } else if (tab === "spam") {
+    p.innerHTML = (S.spam.length ? S.spam.map((e) => `<div class="item">
+      <div class="row"><b>${esc(e.number || "—")}</b><span class="tag spam">${esc(e.category)}</span></div>
+      <div class="meta">${esc(e.summary)}</div>
+      ${e.number && !S.blocked.includes(e.number) ? `<button data-block="${esc(e.number)}">Block this number</button>` : ""}
+    </div>`).join("") : `<div class="empty">No spam calls yet.</div>`) +
+      (S.blocked.length ? `<h2 style="margin-top:14px">Blocked numbers</h2>` + S.blocked.map((n) =>
+        `<div class="item row"><span>${esc(n)}</span><button data-unblock="${esc(n)}">Unblock</button></div>`).join("") : "");
+  } else {
+    const g = S.contacts.groups || {};
+    p.innerHTML = `<div class="meta">Edit <code>data/contacts.json</code> to change these.</div>` +
+      Object.entries(g).map(([name, rule]) => `<div class="item"><b>${esc(name)}</b>
+        <div class="meta">${esc(rule.action === "reject" ? "Never answered (blocked)" : rule.rule || "")}
+        ${rule.can_take_over ? " · may ask for you" : ""}${rule.notify === "always" ? " · always notify" : ""}</div>
+        <div>${(S.contacts.contacts || []).filter((c) => c.group === name).map((c) => `${esc(c.name)} <span class="meta">${esc(c.number)}</span>`).join(" · ")}</div></div>`).join("");
+  }
+}
+
+function render() { renderCalls(); renderPanel(); }
+
+document.addEventListener("click", (e) => {
+  const t = e.target, card = t.closest("[data-call]"), call = card?.dataset.call;
+  if (t.dataset.tab) { tab = t.dataset.tab; renderPanel(); }
+  else if (t.dataset.cmd) { if (t.dataset.cmd === "take_over") startMic(); send({ cmd: t.dataset.cmd, call }); }
+  else if (t.dataset.instruct) send({ cmd: "instruct", call, text: t.dataset.instruct });
+  else if (t.dataset.send !== undefined) {
+    const input = card.querySelector("[data-input]");
+    if (input.value.trim()) { send({ cmd: "instruct", call, text: input.value.trim() }); input.value = ""; }
+  }
+  else if (t.dataset.block) send({ cmd: "block", number: t.dataset.block });
+  else if (t.dataset.unblock) send({ cmd: "unblock", number: t.dataset.unblock });
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.dataset.input !== undefined) e.target.closest("[data-call]").querySelector("[data-send]").click();
+});
+$("saveStatus").onclick = () => send({ cmd: "status", status: $("status").value, until: $("until").value, note: $("note").value });
+setInterval(() => { if (Object.keys(S.calls).length) renderCalls(); }, 1000);     // the call timers
+connect();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.DS_Store
+reports/
+
+# Real calls, messages and voices stay private
+data/calls/
+data/inbox.json
+tests/real_voice/
+tests/data/calls/
+from_scratch/data/calls/
+from_scratch/.venv/
+
+# Mobile build output (rebuilt by Gradle / Expo)
+mobile/modules/*/android/build/
+mobile/modules/*/android/.cxx/
+mobile/.expo/
+.mobile-git-backup/
+
+# Secrets and personal data
+.dashboard_token
+.stream_key
+data/contacts.json
+data/spam.json
+.claude/
+tests/.voices/

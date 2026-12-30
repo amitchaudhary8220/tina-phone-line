@@ -1,0 +1,25 @@
+[project]
+name = "phone-line-from-scratch"
+version = "0.1.0"
+description = "Learning project 4: Tina (project 3) on a phone line - a webhook + a WebSocket audio stream, Plivo's protocol"
+
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "call-responder",            # project 3: Tina herself (STT, LLM, TTS, barge-in, after-call)
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",   # [standard] brings `websockets`, the WebSocket library
+    "httpx>=0.28",
+    "soxr>=0.5",                 # resampling a STREAM in pieces, without clicks at every piece
+    "numpy>=1.26.4",
+    "rich>=15.0.0",
+]
+
+[tool.uv.sources]
+call-responder = { path = "../../03-call-responder", editable = true }
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "phone_scratch"
